@@ -5,18 +5,16 @@ import random
 from typing import Optional
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Body
 from pydantic import BaseModel
 
 from models import Action, StepResponse, TaskType
 from server.environment import IncidentReviewEnv
 
-
 class ResetRequest(BaseModel):
-    task: Optional[TaskType] = None
-    seed: Optional[int] = None
-    max_steps: Optional[int] = None
-
+    task: str = "alert_triage"
+    max_steps: int | None = None
+    seed: int | None = None
 
 app = FastAPI(title="incident-review-env", version="1.0.0")
 ENV = IncidentReviewEnv()
@@ -28,8 +26,9 @@ def health() -> dict[str, str]:
 
 
 @app.post("/reset")
-def reset(request: ResetRequest) -> StepResponse:
+def reset(request: ResetRequest | None = Body(default=None)):
     global ENV
+    request = request or ResetRequest()
     if request.seed is not None or request.max_steps is not None:
         seed = request.seed if request.seed is not None else random.SystemRandom().randint(0, 2**31 - 1)
         ENV = IncidentReviewEnv(
