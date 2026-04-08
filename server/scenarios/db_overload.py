@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+from server.scenarios.base import Scenario
+
+
+SCENARIO = Scenario(
+    scenario_id="db_overload",
+    title="Primary Database Saturation",
+    service="orders-db",
+    summary="A burst of unbounded analytical queries is exhausting the primary PostgreSQL instance used by checkout.",
+    alerts=[
+        {"id": "A01", "source": "prometheus", "service": "orders-api", "severity": "critical", "message": "Checkout p95 latency exceeded 2.8s", "timestamp": "2026-04-06T10:00:00Z"},
+        {"id": "A02", "source": "prometheus", "service": "orders-db", "severity": "critical", "message": "DB CPU usage sustained above 96%", "timestamp": "2026-04-06T10:00:10Z"},
+        {"id": "A03", "source": "prometheus", "service": "orders-db", "severity": "critical", "message": "Connection pool saturation above 98%", "timestamp": "2026-04-06T10:00:20Z"},
+        {"id": "A04", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "Long running query count above 40", "timestamp": "2026-04-06T10:00:30Z"},
+        {"id": "A05", "source": "pagerduty", "service": "checkout", "severity": "critical", "message": "Customer checkout failures above 12%", "timestamp": "2026-04-06T10:00:40Z"},
+        {"id": "A06", "source": "prometheus", "service": "orders-api", "severity": "warning", "message": "Retry queue depth growing", "timestamp": "2026-04-06T10:00:50Z"},
+        {"id": "A07", "source": "prometheus", "service": "analytics-worker", "severity": "warning", "message": "Nightly backfill throughput increased", "timestamp": "2026-04-06T10:01:00Z"},
+        {"id": "A08", "source": "cloudwatch", "service": "orders-db", "severity": "warning", "message": "Disk write IOPS elevated", "timestamp": "2026-04-06T10:01:10Z"},
+        {"id": "A09", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "Read replica lag at 3.5s", "timestamp": "2026-04-06T10:01:20Z"},
+        {"id": "A10", "source": "prometheus", "service": "orders-api", "severity": "warning", "message": "HTTP 500 rate increased to 4%", "timestamp": "2026-04-06T10:01:30Z"},
+        {"id": "A11", "source": "prometheus", "service": "auth-service", "severity": "info", "message": "Token refresh p95 at 120ms", "timestamp": "2026-04-06T10:01:40Z"},
+        {"id": "A12", "source": "prometheus", "service": "inventory-api", "severity": "info", "message": "Stock sync healthy", "timestamp": "2026-04-06T10:01:50Z"},
+        {"id": "A13", "source": "prometheus", "service": "orders-db", "severity": "critical", "message": "Deadlock retry count above 120/min", "timestamp": "2026-04-06T10:02:00Z"},
+        {"id": "A14", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "CPU steal time elevated", "timestamp": "2026-04-06T10:02:10Z"},
+        {"id": "A15", "source": "prometheus", "service": "checkout-ui", "severity": "info", "message": "Synthetic browser checks passing in staging", "timestamp": "2026-04-06T10:02:20Z"},
+        {"id": "A16", "source": "pagerduty", "service": "orders-api", "severity": "critical", "message": "Orders API SLO burn rate critical", "timestamp": "2026-04-06T10:02:30Z"},
+        {"id": "A17", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "Rows scanned per request spiking", "timestamp": "2026-04-06T10:02:40Z"},
+        {"id": "A18", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "Autovacuum workers saturated", "timestamp": "2026-04-06T10:02:50Z"},
+        {"id": "A19", "source": "cloudwatch", "service": "kafka", "severity": "info", "message": "Consumer lag nominal", "timestamp": "2026-04-06T10:03:00Z"},
+        {"id": "A20", "source": "prometheus", "service": "orders-db", "severity": "warning", "message": "Replica query cache miss ratio elevated", "timestamp": "2026-04-06T10:03:10Z"},
+        {"id": "A21", "source": "prometheus", "service": "orders-db", "severity": "critical", "message": "Primary database queue wait above 1.6s", "timestamp": "2026-04-06T10:03:20Z"},
+        {"id": "A22", "source": "prometheus", "service": "recommendation-api", "severity": "info", "message": "Feature flags stable", "timestamp": "2026-04-06T10:03:30Z"},
+    ],
+    logs=[
+        "2026-04-06T10:00:11Z orders-db postgres[4421]: LOG duration=18450ms statement=SELECT * FROM order_events WHERE tenant_id = $1 ORDER BY created_at DESC",
+        "2026-04-06T10:00:28Z analytics-worker backfill[71]: started tenant-wide revenue backfill without LIMIT clause",
+        "2026-04-06T10:00:44Z orders-api api[901]: timeout acquiring db connection after 1200ms",
+        "2026-04-06T10:01:03Z orders-db postgres[4421]: FATAL remaining connection slots are reserved for superuser",
+        "2026-04-06T10:01:18Z orders-db postgres[4421]: LOG temporary file size exceeded 8GB for query hash=ab12ef",
+        "2026-04-06T10:01:51Z orders-db postgres[4421]: LOG automatic analyze skipped due to worker starvation",
+        "2026-04-06T10:02:12Z analytics-worker backfill[71]: query plan uses seq scan on order_events created_at",
+    ],
+    metrics={"cpu": 97.0, "latency": 2860.0, "memory": 78.0},
+    root_cause="unbounded analytics backfill saturating the primary postgres database",
+    aliases=[
+        "analytics backfill overloaded primary database",
+        "primary postgres saturation from unbounded backfill query",
+        "expensive analytics queries exhausted orders db",
+    ],
+    ground_truth_alert_labels={
+        "A01": "symptom", "A02": "cause", "A03": "symptom", "A04": "cause", "A05": "symptom", "A06": "symptom",
+        "A07": "cause", "A08": "symptom", "A09": "symptom", "A10": "symptom", "A11": "noise", "A12": "noise",
+        "A13": "symptom", "A14": "symptom", "A15": "noise", "A16": "symptom", "A17": "cause", "A18": "cause",
+        "A19": "noise", "A20": "noise", "A21": "symptom", "A22": "noise",
+    },
+    remediation_commands=[
+        "pause analytics backfill",
+        "kill long running analytics queries",
+        "route analytical reads to replica",
+        "enable query limit guardrail",
+    ],
+    timeline_reference=[
+        "10:00 UTC alerts fired for checkout latency and database CPU saturation.",
+        "10:01 UTC logs showed connection pool exhaustion and long running seq-scan queries.",
+        "10:02 UTC analytics backfill was paused and expensive queries were terminated.",
+        "10:05 UTC latency normalized after traffic returned to the primary database.",
+    ],
+    impact="Customers experienced elevated checkout failures and multi-second request latency because the orders primary database was saturated by a tenant-wide analytics backfill job running unbounded queries.",
+    action_items=[
+        "Add query governor and statement timeout for analytical jobs hitting the primary.",
+        "Move backfill workloads onto a read replica with safe concurrency limits.",
+        "Add preflight explain-plan checks for large backfill jobs.",
+    ],
+    log_hints=["backfill", "query", "postgres", "connection"],
+)

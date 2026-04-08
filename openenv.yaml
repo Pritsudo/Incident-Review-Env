@@ -1,0 +1,22 @@
+name: incident-review-env
+version: 1.0.0
+description: Deterministic incident-response RL environment for evaluating LLM agents on triage, root-cause analysis, and full incident resolution workflows.
+entrypoint: server.app:app
+app: server.app:app
+type: http
+runtime: fastapi
+spec_version: "1.0"
+port: 7860
+tasks:
+  - id: alert_triage
+    name: "Alert Triage"
+    description: "Classify incident alerts into symptom, cause, or noise using the structured observation."
+    difficulty: "easy"
+  - id: root_cause
+    name: "Root Cause Analysis"
+    description: "Investigate alerts and logs, then submit the most likely root cause for the active incident."
+    difficulty: "medium"
+  - id: full_resolution
+    name: "Full Resolution"
+    description: "Triage alerts, diagnose the incident, apply a safe remediation, and submit a valid postmortem."
+    difficulty: "hard"

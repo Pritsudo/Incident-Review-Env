@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-review-env"
+version = "1.0.0"
+description = "Deterministic incident-response RL environment for evaluating LLM agents on triage, root-cause analysis, and full incident resolution workflows."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+  { name = "incident-review-env team" }
+]
+keywords = [
+  "openenv",
+  "reinforcement-learning",
+  "llm",
+  "incident-response",
+  "fastapi",
+]
+dependencies = [
+  "openenv-core>=0.2.0",
+  "fastapi==0.115.12",
+  "uvicorn>=0.35",
+  "pydantic>=2.11.7",
+  "scikit-learn==1.6.1",
+  "httpx==0.28.1",
+  "requests==2.32.3",
+  "openai>=1.75.0",
+]
+
+[project.scripts]
+server = "server.app:main"
+
+[project.urls]
+Homepage = "https://huggingface.co/spaces"
+Repository = "https://huggingface.co/spaces"
+
+[tool.setuptools]
+py-modules = ["client", "inference", "models", "test_smoke"]
+
+[tool.setuptools.packages.find]
+include = ["server", "server.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["test_smoke.py"]
