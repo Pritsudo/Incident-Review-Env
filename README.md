@@ -7,6 +7,7 @@ sdk: docker
 pinned: false
 license: gpl-3.0
 short_description: RL-style incident response environment
+base_path: /web
 ---
 
 # incident-review-env
