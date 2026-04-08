@@ -9,18 +9,18 @@ import requests
 from openai import OpenAI
 from requests import RequestException
 
-DEFAULT_ENV_URL = os.getenv("ENV_BASE_URL")
+DEFAULT_ENV_URL = os.getenv("ENV_BASE_URL", "http://127.0.0.1:7860")
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
 HF_TOKEN = os.getenv("API_KEY", "") or os.getenv("HF_TOKEN", "")
-MAX_STEPS = int(os.getenv("MAX_STEPS"))
-MODEL_TIMEOUT = float(os.getenv("MODEL_TIMEOUT"))
-SUCCESS_THRESHOLD = float(os.getenv("SUCCESS_THRESHOLD"))
-RUN_SEED = int(os.getenv("RUN_SEED"))
+MAX_STEPS = 25
+MODEL_TIMEOUT = 15
+SUCCESS_THRESHOLD = 0.6
+RUN_SEED = 42
 TASK_SEQUENCE = ("alert_triage", "root_cause", "full_resolution")
 TASK_SUCCESS_THRESHOLDS = {
-    "alert_triage": float(os.getenv("ALERT_TRIAGE_SUCCESS_THRESHOLD")),
-    "root_cause": float(os.getenv("ROOT_CAUSE_SUCCESS_THRESHOLD")),
+    "alert_triage": 0.2,
+    "root_cause": 0.5,
     "full_resolution": SUCCESS_THRESHOLD,
 }
 
